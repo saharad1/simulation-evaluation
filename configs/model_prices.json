@@ -1,0 +1,16 @@
+{
+  "_README": [
+    "Price overrides for cost accounting (src/simulation_evaluation/tau2_kit/eval/cost_meter.py).",
+    "Only needed for models litellm's own price table does not know — typically a gateway's",
+    "private name for a public model. Without an entry the tokens and time are still recorded and",
+    "the dollar figure is null, which is deliberate: a null is visibly missing, a wrong price is not.",
+    "",
+    "aliases:           rename a model to something litellm already prices.",
+    "prices_usd_per_1m: explicit input/output price per 1M tokens; wins over litellm.",
+    "",
+    "Point elsewhere with SIM_MODEL_PRICES=/path/to/file.json. Add real entries below; the two",
+    "empty maps are the no-override default and are what ship."
+  ],
+  "aliases": {},
+  "prices_usd_per_1m": {}
+}

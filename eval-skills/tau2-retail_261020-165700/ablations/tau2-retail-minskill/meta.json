@@ -1,0 +1,4 @@
+{
+  "_comment": "Which REAL tau2 environment fidelity scores this skill against (its gold tasks + real DB). Several skills can share one real domain, e.g. airline variants.",
+  "real_tau2_domain": "retail"
+}

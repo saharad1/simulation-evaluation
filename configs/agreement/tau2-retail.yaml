@@ -1,0 +1,119 @@
+# AGREEMENT — RETAIL. Run the same tasks with a LIVE AGENT against the sim and against the real env,
+# then compare per task on tool calls and final DB state. Measures whether the sim is a usable
+# stand-in FOR AN AGENT — not field-level accuracy, which is what `fidelity` measures.
+#
+#   just agree tau2-retail smoke                   # 1 task, pipeline check
+#   just agree tau2-retail fixed                   # the working size (10 pinned ids)
+#   just agree tau2-retail fixed minimal_skill     # another ladder rung, same tasks
+#   just agree tau2-retail-v2 fixed                # another skill — no code change
+#
+# NOT the same experiment as fidelity: there are NO gold actions here. tau-bench's agent and user
+# simulator run the whole conversation and the agent picks every call itself, so the sim's output
+# feeds the next decision (closed loop). See docs/plans/22-agreement-experiment.md.
+#
+# THE FILE IS NAMED FOR THE SKILL, and `skill` is the only axis you switch: `domain` is DERIVED from
+# eval-skills/<skill>/meta.json (`real_tau2_domain`) and must NOT be authored here — two sources
+# would let them disagree, and a run against the wrong gold task pool looks like a normal run.
+#
+# The CONDITION is likewise not in this file: it is which harness port you talk to, resolved by the
+# launcher and read back off the LIVE harness. A mislabeled run cannot be produced, only refused.
+# This file only selects TASKS.
+
+defaults:
+  mode: agreement
+  skill: tau2-retail
+  # Deterministic on both sides. Closing the loop puts a second stochastic LLM (the user simulator)
+  # in the path, so any divergence is attributable to *the simulator plus the drift it induced* —
+  # temperature 0 removes the one source of noise we can remove. Trials only vary above 0, so
+  # num_trials > 1 here would produce identical repeats.
+  temperature: 0.0
+
+# --- 1 task. Proves the pipeline runs on both sides. NOT a result. ---
+smoke:
+  task_ids: ["0"]
+  notes: "retail — 1 task, both sides (pipeline check)"
+
+# --- Pinned ids: the working size. Prefer this over `ten`. `num_tasks` takes the first N *after*
+#     write-filtering, so a change to which tasks count as write-bearing silently changes the
+#     sample; pinned ids do not move. Same 10 ids as configs/fidelity/retail.yaml's `fixed`, so an
+#     agreement cell and a fidelity cell can be read side by side. ---
+fixed:
+  task_ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  notes: "retail — fixed 10-task set (stable across conditions and runs)"
+
+# --- 10 tasks, sampled. Kept for parity with the fidelity config; `fixed` is usually what you
+#     want, because a sampled set cannot be compared across runs. ---
+ten:
+  num_tasks: 10
+  notes: "retail — first 10 tasks (sampled; prefer `fixed` for comparisons)"
+
+# --- HALF the write-bearing set: 52 pinned ids, the first half of the 104 write-bearing retail
+#     tasks. The working size for a real result — 5x the `fixed` sample at a third of the cost of
+#     the full set.
+#
+#     MEASURED cost (2026-09-01, haiku, per task): sim `full` 204 s, sim `minimal_skill` 124 s,
+#     real 76 s. The sim side is ~2.7x slower than real because the harness fabricates every tool
+#     result with an LLM call. So one sim condition over 52 tasks is ~3 h and the real side is
+#     ~1.1 h — and the real side is condition-independent, so pass --real-run to reuse it for
+#     every further rung instead of paying again.
+#
+#     Ids are PINNED, not `num_tasks: 52`: num_tasks samples after write-filtering, so the sample
+#     would move if the write-bearing set ever changes, and two conditions could silently be
+#     compared on different tasks. ---
+half:
+  task_ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "13", "14", "15", "16", "17",
+             "18", "19", "20", "21", "22", "23", "26", "27", "28", "29", "30", "31", "32", "33",
+             "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
+             "48", "49", "51", "52", "53", "54", "55", "56"]
+  notes: "retail — 52 pinned write-bearing tasks (half the set; ~3 h sim + ~1.1 h real)"
+
+# --- ALL write-bearing tasks: the same 104 ids as fidelity's 2026-10-06-writes104 cells, so
+#     agreement and fidelity compare task-for-task. Pinned for the same reason as `half`. ---
+writes:
+  task_ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "13", "14", "15", "16", "17",
+             "18", "19", "20", "21", "22", "23", "26", "27", "28", "29", "30", "31", "32", "33",
+             "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
+             "48", "49", "51", "52", "53", "54", "55", "56", "58", "59", "60", "61", "63", "64",
+             "66", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81",
+             "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95",
+             "96", "97", "98", "99", "100", "101", "102", "103", "104", "105", "106", "107", "108",
+             "109", "110", "111", "112", "113"]
+  notes: "retail — all 104 write-bearing tasks, pinned (matches fidelity writes104)"
+
+# --- VARIANCE study: the 10 pinned tasks, 3 trials, temperature > 0. Answers the confound that
+#     limits every other number here — the user simulator is a second stochastic LLM, so a
+#     divergence is "simulator error PLUS conversational drift" and the two are not separated.
+#     Three trials of the same task give the WITHIN-condition spread, so a between-condition gap
+#     can be read against it. Trials only differ above temperature 0, hence 0.7. ---
+vary:
+  task_ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  num_trials: 3
+  temperature: 0.7
+  notes: "retail — 10 tasks x 3 trials at t=0.7 (within-condition variance, the drift confound)"
+
+# --- Every task (retail has 114, ~104 write-bearing). ~6 h for the sim side of ONE condition.
+#     `num_tasks` is explicit because an entry with no task selector defaults to 1 task, not to all
+#     of them (the launcher mirrors the CLI's precedence). ---
+all_tasks:
+  num_tasks: 114
+  notes: "retail — ALL 114 tasks, both sides (~6 h sim per condition; reuse the real side)"
+
+# --- MODEL COMPARISON. The agent model is a first-class axis: cells land under
+#     evals/agreement/<condition>/m-<model>/<stamp>/ (the default model keeps the two-level path),
+#     and the report groups by (condition, model, trials) so one model can never silently replace
+#     another. Compare WITHIN one model — a different agent makes different calls, so a cross-model
+#     gap says nothing about the simulator.
+#
+#     COST: the real side is shared across ladder rungs but NOT across models (a different agent
+#     makes different calls, so there is nothing to reuse). Budget a full real run per model:
+#     ~3 h sim + ~1.1 h real per 52-task cell.
+#
+#     Adding a model is one entry — no code. Available on this proxy: claude-sonnet-4-6,
+#     claude-opus-4-8, gemini-2.5-pro, Azure/gpt-4o (see runner.py's reference list). ---
+half_sonnet:
+  task_ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "13", "14", "15", "16", "17",
+             "18", "19", "20", "21", "22", "23", "26", "27", "28", "29", "30", "31", "32", "33",
+             "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
+             "48", "49", "51", "52", "53", "54", "55", "56"]
+  model: litellm_proxy/claude-sonnet-4-6
+  notes: "retail — the 52 pinned tasks with sonnet as the agent (model axis; needs its own real side)"

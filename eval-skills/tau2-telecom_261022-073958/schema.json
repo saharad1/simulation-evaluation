@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "bills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Bill"
+      }
+    },
+    "customers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Customer"
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Device"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      }
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Plan"
+      }
+    }
+  },
+  "required": [
+    "bills",
+    "customers",
+    "devices",
+    "lines",
+    "plans"
+  ],
+  "$defs": {
+    "BillLineItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "item_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "date",
+        "description",
+        "item_type"
+      ]
+    },
+    "Bill": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "bill_id",
+      "properties": {
+        "bill_id": {
+          "type": "string",
+          "description": "Unique identifier for the bill."
+        },
+        "customer_id": {
+          "type": "string",
+          "description": "ID of the customer this bill belongs to."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Date by which payment is due."
+        },
+        "issue_date": {
+          "type": "string",
+          "description": "Date the bill was issued or generated."
+        },
+        "line_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "date": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "item_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "date",
+              "description",
+              "item_type"
+            ]
+          },
+          "description": "Individual charges, credits, and payments on this bill."
+        },
+        "period_end": {
+          "type": "string",
+          "description": "End date of the billing period."
+        },
+        "period_start": {
+          "type": "string",
+          "description": "Start date of the billing period."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Draft",
+            "Issued",
+            "Awaiting Payment",
+            "Paid",
+            "Overdue",
+            "Disputed"
+          ],
+          "description": "Current status of the bill."
+        },
+        "total_due": {
+          "type": "number",
+          "description": "Total amount due in USD."
+        }
+      },
+      "required": [
+        "bill_id",
+        "customer_id",
+        "due_date",
+        "issue_date",
+        "period_end",
+        "period_start",
+        "total_due"
+      ]
+    },
+    "CustomerAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "street": {
+          "type": "string"
+        },
+        "zip_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "city",
+        "state",
+        "street",
+        "zip_code"
+      ]
+    },
+    "CustomerPaymentMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "account_number_last_4": {
+          "type": "string"
+        },
+        "expiration_date": {
+          "type": "string"
+        },
+        "method_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_number_last_4",
+        "expiration_date",
+        "method_type"
+      ]
+    },
+    "Customer": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "customer_id",
+      "properties": {
+        "account_status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "Suspended",
+            "Pending Verification",
+            "Closed"
+          ],
+          "description": "Current status of the customer account."
+        },
+        "address": {
+          "$ref": "#/$defs/CustomerAddress",
+          "description": "Customer mailing or service address."
+        },
+        "bill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Bills associated with this customer."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the customer account was created."
+        },
+        "customer_id": {
+          "type": "string",
+          "description": "Unique identifier for the customer."
+        },
+        "date_of_birth": {
+          "type": "string",
+          "description": "Customer date of birth for identity verification."
+        },
+        "email": {
+          "type": "string",
+          "description": "Customer email address."
+        },
+        "full_name": {
+          "type": "string",
+          "description": "Customer full name."
+        },
+        "goodwill_credit_used_this_year": {
+          "type": "number",
+          "description": "Amount of goodwill credit used in the current calendar year."
+        },
+        "last_extension_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date of the most recent payment extension."
+        },
+        "line_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Phone or data lines owned by this customer."
+        },
+        "payment_methods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "account_number_last_4": {
+                "type": "string"
+              },
+              "expiration_date": {
+                "type": "string"
+              },
+              "method_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_number_last_4",
+              "expiration_date",
+              "method_type"
+            ]
+          },
+          "description": "Stored payment methods for this customer."
+        },
+        "phone_number": {
+          "type": "string",
+          "description": "Customer primary contact phone number."
+        }
+      },
+      "required": [
+        "address",
+        "customer_id",
+        "date_of_birth",
+        "email",
+        "full_name",
+        "phone_number"
+      ]
+    },
+    "Device": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "device_id",
+      "properties": {
+        "activated": {
+          "type": "boolean",
+          "description": "Whether the device has been activated on the network."
+        },
+        "activation_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date and time when the device was activated."
+        },
+        "device_id": {
+          "type": "string",
+          "description": "Unique identifier for the device."
+        },
+        "device_type": {
+          "type": "string",
+          "enum": [
+            "phone",
+            "router",
+            "tablet",
+            "watch",
+            "other"
+          ],
+          "description": "Category of device."
+        },
+        "imei": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "International Mobile Equipment Identity number."
+        },
+        "is_esim_capable": {
+          "type": "boolean",
+          "description": "Whether the device supports eSIM technology."
+        },
+        "last_esim_transfer_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Last date an eSIM profile was transferred to this device."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model name or number of the device."
+        }
+      },
+      "required": [
+        "device_id",
+        "device_type",
+        "is_esim_capable",
+        "model"
+      ]
+    },
+    "Line": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "line_id",
+      "properties": {
+        "contract_end_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End date of the current contract, if applicable."
+        },
+        "data_refueling_gb": {
+          "type": "number",
+          "description": "Data refueled in the current billing cycle in gigabytes."
+        },
+        "data_used_gb": {
+          "type": "number",
+          "description": "Data used in the current billing cycle in gigabytes."
+        },
+        "device_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Device associated with this line."
+        },
+        "last_plan_change_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date of the most recent plan change."
+        },
+        "last_sim_replacement_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date of the most recent SIM card replacement."
+        },
+        "line_id": {
+          "type": "string",
+          "description": "Unique identifier for the line."
+        },
+        "phone_number": {
+          "type": "string",
+          "description": "Phone number associated with the line."
+        },
+        "plan_id": {
+          "type": "string",
+          "description": "Plan associated with this line."
+        },
+        "roaming_enabled": {
+          "type": "boolean",
+          "description": "Whether international roaming is enabled for this line."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "Suspended",
+            "Pending Activation",
+            "Closed"
+          ],
+          "description": "Current status of the line."
+        },
+        "suspension_start_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start date of the current suspension period, if applicable."
+        }
+      },
+      "required": [
+        "line_id",
+        "phone_number",
+        "plan_id"
+      ]
+    },
+    "Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "plan_id",
+      "properties": {
+        "data_limit_gb": {
+          "type": "number",
+          "description": "Monthly data allowance in gigabytes."
+        },
+        "data_refueling_price_per_gb": {
+          "type": "number",
+          "description": "Price per gigabyte for data refueling."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the plan."
+        },
+        "plan_id": {
+          "type": "string",
+          "description": "Unique identifier for the plan."
+        },
+        "price_per_month": {
+          "type": "number",
+          "description": "Monthly price of the plan in USD."
+        }
+      },
+      "required": [
+        "data_limit_gb",
+        "data_refueling_price_per_gb",
+        "name",
+        "plan_id",
+        "price_per_month"
+      ]
+    }
+  }
+}

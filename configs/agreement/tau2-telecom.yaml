@@ -1,0 +1,33 @@
+# AGREEMENT — TELECOM. Run the same tasks with a LIVE AGENT against the sim and against the real
+# τ²-bench telecom env, then compare per task on tool calls (WSS/RCS/P/R/F1), behaviour and outcome.
+#
+#   just agree tau2-telecom smoke     # 4 tasks, pipeline check
+#
+# PORT. Not authored here: the condition decides the harness (run.sh resolves its port and exports
+# SIM_MCP_URL), and a `port:` in this file would pin every condition to one harness. The telecom
+# grid lives on base port 8096 (full 8096, minimal_skill 8097, ...), which run.sh selects for
+# domain telecom unless HARNESS_BASE_PORT is set — it never falls back to the retail grid (8086+).
+#
+# TELECOM SPECIFICS:
+#  - Task success per side is the run's own τ²-bench grade (results.json reward_info.reward):
+#    env assertions on an environment whose agent DB reflects the platform actually used and whose
+#    phone received every customer tool call. The retail/airline DB-hash replay cannot see the
+#    phone, so outcome.py does not use it here. A run with no grade is excluded and reported.
+#  - Every entry uses split `base` and pins explicit ids — never sample the 2285 generated tasks.
+#  - `domain` agrees with eval-skills/<skill>/meta.json (real_tau2_domain); a mismatch is refused.
+
+defaults:
+  mode: agreement
+  skill: tau2-telecom
+  domain: telecom
+  task_split: base
+  temperature: 0.0
+
+# --- 4 tasks (SMOKE_P2): refuel+roaming write, phone-only, transfer, payment. NOT a result. ---
+smoke:
+  task_ids:
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]"
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]"
+  notes: "telecom — Phase 2 smoke (SMOKE_P2, 4 base-split tasks), both sides"

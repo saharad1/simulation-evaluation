@@ -1,0 +1,55 @@
+# Simulated, UNSCORED runs — MCP agent ↔ simulation harness at SIM_MCP_URL (LLM-faked tools).
+# Reward is a vacuous 1.000 (scored=false); judge tool-use / sim behavior, not the score.
+#
+# Preconditions (the launcher fails fast if an entry has neither `port:` nor SIM_MCP_URL):
+#   1. start the harness:  just harness          # serves :8086 (starts empty)
+#   2. attach a sim:       just sim airline
+#   3. run:                just exp runs/sim smoke
+# (SIM_MCP_URL defaults to http://localhost:8086/mcp/sse via the justfile; override in your shell to point elsewhere.)
+#
+# Per-entry harness: add `port: <N>` to reach a specific harness instance (→ http://localhost:<N>/mcp/sse),
+# overriding the ambient SIM_MCP_URL for that entry. Lets several domains run side by side, e.g. retail on :8088:
+#   just harness 8088  ;  just sim retail-8088  ;  just exp runs/sim retail_10
+# See src/simulation_evaluation/tau2_kit/simulation/SIMULATION.md for the one-time vendor patch.
+
+# `defaults:` is shared by every entry; an entry overrides what it needs. Entry wins.
+# `port` defaults to the `full`-condition harness (:8086 in the grid — see
+# docs/references/fidelity-conditions.md); point an entry elsewhere to run against another condition.
+
+defaults:
+  mode: sim
+  model: litellm_proxy/claude-haiku-4-5-20251001
+  port: 8086                # the `full` harness (just harness-grid)
+
+smoke:
+  domain: airline
+  task_ids: ["3"]
+  notes: "1-task simulated run on airline (harness must be up)"
+
+airline_set:
+  domain: airline
+  task_ids: ["0", "3", "5"]
+  notes: "Small airline set against the simulation harness"
+
+airline_vary:
+  domain: airline
+  task_ids: ["3"]
+  num_trials: 3
+  temperature: 0.7          # >0 so the per-trial harness fabrications differ
+  notes: "One task, 3 sampled trials over seeds 300-302 (sim behavior under temperature)"
+
+retail_10:
+  domain: retail
+  num_tasks: 10
+  notes: "First 10 retail tasks (attach retail to the :8086 harness first — just use tau2-retail)"
+
+telecom_smoke:
+  domain: telecom
+  task_split: base
+  port: 8096                # telecom harness (full condition); NOT the 8086 default
+  task_ids:
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]"
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]"
+  notes: "Telecom Phase 2 smoke — 4 base-split tasks on the telecom harness :8096"

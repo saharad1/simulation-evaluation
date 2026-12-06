@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Item"
+      }
+    },
+    "orders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Order"
+      }
+    },
+    "payment_methods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PaymentMethod"
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Product"
+      }
+    },
+    "trackings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Tracking"
+      }
+    },
+    "users": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/User"
+      }
+    }
+  },
+  "required": [
+    "items",
+    "orders",
+    "payment_methods",
+    "products",
+    "trackings",
+    "users"
+  ],
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "item_id",
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "description": "Whether this item variant is currently in stock."
+        },
+        "item_id": {
+          "type": "string",
+          "description": "Unique identifier for the item variant."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the product when the item appears in an order."
+        },
+        "options": {
+          "type": "object",
+          "description": "Selected option values for the variant, such as color or size.",
+          "additionalProperties": true
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the item variant."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Identifier of the parent product for this item variant."
+        }
+      },
+      "required": [
+        "available",
+        "item_id",
+        "options",
+        "price"
+      ]
+    },
+    "Order": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "order_id",
+      "properties": {
+        "address": {
+          "type": "object",
+          "description": "Shipping address for the order.",
+          "additionalProperties": true
+        },
+        "cancel_reason": {
+          "type": "string",
+          "enum": [
+            "no longer needed",
+            "ordered by mistake"
+          ],
+          "description": "Reason the order was cancelled, when applicable."
+        },
+        "exchange_items": {
+          "type": "array",
+          "description": "List of item IDs requested for exchange.",
+          "items": {}
+        },
+        "exchange_new_items": {
+          "type": "array",
+          "description": "List of replacement item IDs requested in an exchange.",
+          "items": {}
+        },
+        "exchange_payment_method_id": {
+          "type": "string",
+          "description": "Payment method used to settle an exchange price difference."
+        },
+        "exchange_price_difference": {
+          "type": "number",
+          "description": "Price difference charged or refunded for an exchange."
+        },
+        "fulfillments": {
+          "type": "array",
+          "description": "Shipment fulfillment groups containing tracking IDs and item IDs.",
+          "items": {}
+        },
+        "items": {
+          "type": "array",
+          "description": "Items included in the order.",
+          "items": {}
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "payment_history": {
+          "type": "array",
+          "description": "Payment and refund transactions associated with the order.",
+          "items": {}
+        },
+        "return_items": {
+          "type": "array",
+          "description": "List of item IDs requested for return.",
+          "items": {}
+        },
+        "return_payment_method_id": {
+          "type": "string",
+          "description": "Payment method used to receive a return refund."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "processed",
+            "pending",
+            "pending (item modified)",
+            "delivered",
+            "cancelled",
+            "exchange requested",
+            "return requested"
+          ],
+          "description": "Current lifecycle status of the order."
+        },
+        "user_id": {
+          "type": "string",
+          "description": "Identifier of the user who placed the order."
+        }
+      },
+      "required": [
+        "address",
+        "fulfillments",
+        "items",
+        "order_id",
+        "payment_history",
+        "status",
+        "user_id"
+      ]
+    },
+    "PaymentMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "payment_method_id",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount when this payment method appears in order payment history."
+        },
+        "payment_method_id": {
+          "type": "string",
+          "description": "Unique identifier for the payment method."
+        },
+        "transaction_type": {
+          "type": "string",
+          "enum": [
+            "payment",
+            "refund"
+          ],
+          "description": "Type of order transaction recorded for this payment method."
+        }
+      },
+      "required": [
+        "payment_method_id"
+      ]
+    },
+    "Product": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "product_id",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Unique identifier for the product."
+        },
+        "variants": {
+          "type": "object",
+          "description": "Dictionary of item variants indexed by variant ID.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "name",
+        "product_id",
+        "variants"
+      ]
+    },
+    "Tracking": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "tracking_id",
+      "properties": {
+        "item_ids": {
+          "type": "array",
+          "description": "List of item IDs included in the shipment or fulfillment.",
+          "items": {}
+        },
+        "tracking_id": {
+          "type": "array",
+          "description": "List of shipment tracking identifiers associated with a fulfillment.",
+          "items": {}
+        }
+      },
+      "required": [
+        "item_ids",
+        "tracking_id"
+      ]
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "user_id",
+      "properties": {
+        "address": {
+          "type": "object",
+          "description": "User's saved mailing address.",
+          "additionalProperties": true
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address."
+        },
+        "name": {
+          "type": "object",
+          "description": "User's full name, including first and last name.",
+          "additionalProperties": true
+        },
+        "orders": {
+          "type": "array",
+          "description": "List of order IDs associated with the user.",
+          "items": {}
+        },
+        "payment_methods": {
+          "type": "object",
+          "description": "Dictionary of the user's payment methods indexed by payment method ID.",
+          "additionalProperties": true
+        },
+        "user_id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        }
+      },
+      "required": [
+        "address",
+        "email",
+        "name",
+        "orders",
+        "payment_methods",
+        "user_id"
+      ]
+    }
+  }
+}

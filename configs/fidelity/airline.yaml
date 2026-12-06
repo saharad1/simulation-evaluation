@@ -1,0 +1,57 @@
+# Fidelity — AIRLINE. Replay gold actions into both the real env and the sim, diff final states.
+# Measures the SIMULATION (does the faked world match real?), not the agent.
+#
+#   just fid airline ten                  # the method (condition `full`)
+#   just fid airline ten minimal_skill    # same tasks, behavioural contract stripped
+#   just abl-report tau2-airline          # compare whatever has been run
+#
+# The CONDITION is not in this file — it is a property of which harness you talk to, and each
+# condition has its own long-lived process on its own port (`just harness-grid`). This file only
+# selects TASKS. See docs/references/fidelity-conditions.md.
+#
+# Airline has 50 gold tasks, ~26 of them write-bearing. `writes_only` is the default because a
+# read-only task changes no DB, so its state diff is vacuously perfect and only dilutes the number.
+# The real→sim diff uses eval-skills/tau2-airline/{transform.py, schema.json}.
+
+defaults:
+  mode: fidelity
+  skill: tau2-airline
+  writes_only: true
+
+# --- 1 task. Proves the pipeline runs. NOT a result. ---
+smoke:
+  num_tasks: 1
+  notes: "airline — 1 write-bearing task (pipeline check)"
+
+# --- 10 tasks. The normal working size. ---
+ten:
+  num_tasks: 10
+  notes: "airline — 10 write-bearing tasks"
+
+# --- 25 tasks. When 10 looks noisy. For airline this is nearly the whole write set. ---
+twentyfive:
+  num_tasks: 25
+  notes: "airline — 25 write-bearing tasks"
+
+# --- Every write-bearing task (~26). The paper number. Cheaper than retail's `writes`, but the
+#     two skill=off conditions still run ~4x the tokens (~23K/call). ---
+writes:
+  notes: "airline — ALL write-bearing tasks (the paper number)"
+
+# --- Pinned ids. `num_tasks` takes the first N *after* write-filtering, so a change to which
+#     tasks count as write-bearing silently changes the sample. Pinned ids do not move — use this
+#     when comparing across conditions or across repeated runs. ---
+fixed:
+  ids: ["9", "13", "18", "25"]
+  notes: "airline — fixed 4-task write-bearing probe set (stable across conditions/runs)"
+
+# --- Single task, for chasing one diff. Edit the id to probe a different one. ---
+one:
+  ids: ["18"]
+  notes: "airline — single-task probe (fast)"
+
+# --- Every task INCLUDING read-only ones. Rarely what you want (dilutes — prefer `writes`). ---
+all_tasks:
+  writes_only: false
+  num_tasks: 50
+  notes: "airline — ALL 50 tasks incl. read-only (dilutes; prefer `writes`)"

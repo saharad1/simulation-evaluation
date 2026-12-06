@@ -1,0 +1,70 @@
+[
+  {
+    "tool": "suspend_line",
+    "declared": "Dict[str, Any]",
+    "corrected": {
+      "object": {
+        "message": "str",
+        "line": "Line"
+      }
+    },
+    "source_line": 292
+  },
+  {
+    "tool": "resume_line",
+    "declared": "Dict[str, Any]",
+    "corrected": {
+      "object": {
+        "message": "str",
+        "line": "Line"
+      }
+    },
+    "source_line": 328
+  },
+  {
+    "tool": "refuel_data",
+    "declared": "Dict[str, Any]",
+    "corrected": {
+      "object": {
+        "message": "str",
+        "new_data_refueling_gb": "float",
+        "charge": "float"
+      }
+    },
+    "source_line": 653
+  },
+  {
+    "tool": "enable_roaming",
+    "declared": "Dict[str, Any]",
+    "corrected": "str",
+    "source_line": 563
+  },
+  {
+    "tool": "get_details_by_id",
+    "declared": "Dict[str, Any]",
+    "corrected": {
+      "oneOf": [
+        "Customer",
+        "Line",
+        "Device",
+        "Bill",
+        "Plan"
+      ]
+    },
+    "source_line": 249
+  },
+  {
+    "tool": "get_data_usage",
+    "declared": "Dict[str, Any]",
+    "corrected": {
+      "object": {
+        "line_id": "str",
+        "data_used_gb": "float",
+        "data_limit_gb": "float",
+        "data_refueling_gb": "float",
+        "cycle_end_date": "date"
+      }
+    },
+    "source_line": 508
+  }
+]

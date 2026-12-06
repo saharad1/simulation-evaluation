@@ -1,0 +1,88 @@
+# Fidelity — RETAIL. Replay gold actions into both the real env and the sim, diff final states.
+# Measures the SIMULATION (does the faked world match real?), not the agent.
+#
+#   just fid retail ten                  # the method (condition `full`)
+#   just fid retail ten minimal_skill    # the ablation — behavioural contract stripped
+#   just fid retail ten bare_skill       # ditto, plus the response-shape description
+#   just fid retail ten spec_only        # ToolEmu-style baseline
+#   just abl-report tau2-retail          # compare whatever has been run
+#
+# The CONDITION is not in this file — it is a property of which harness you talk to, and each
+# condition has its own long-lived process on its own port (`just harness-grid`). This file only
+# selects TASKS. See docs/references/fidelity-conditions.md.
+#
+# Retail has 114 gold tasks, ~104 of them write-bearing. `writes_only` is the default because a
+# read-only task changes no DB, so its state diff is vacuously perfect and only dilutes the number.
+# The real→sim diff uses eval-skills/tau2-retail/{transform.py, schema.json}.
+
+defaults:
+  mode: fidelity
+  skill: tau2-retail
+  writes_only: true
+
+# --- 1 task. Proves the pipeline runs. NOT a result. ---
+smoke:
+  num_tasks: 1
+  notes: "retail — 1 write-bearing task (pipeline check)"
+
+# --- 10 tasks. The normal working size. ---
+ten:
+  num_tasks: 10
+  notes: "retail — 10 write-bearing tasks"
+
+# --- 25 tasks. When 10 looks noisy and `writes` is too expensive. ---
+twentyfive:
+  num_tasks: 25
+  notes: "retail — 25 write-bearing tasks"
+
+# --- Every write-bearing task (~104). The paper number. Read the cost table in the docs first:
+#     the two skill=off conditions run ~4x the tokens (~17M input) at this size. ---
+writes:
+  notes: "retail — ALL write-bearing tasks (the paper number)"
+
+# --- Pinned ids. `num_tasks` takes the first N *after* write-filtering, so a change to which
+#     tasks count as write-bearing silently changes the sample. Pinned ids do not move — use this
+#     when comparing across conditions or across repeated runs. ---
+fixed:
+  ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  notes: "retail — fixed 10-task set (stable sample across conditions/runs)"
+
+# --- HALF the write-bearing set: the same 52 pinned ids as configs/agreement/tau2-retail.yaml's
+#     `half`, so a fidelity cell and an agreement cell can be read side by side. ---
+half:
+  ids: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11", "13", "14", "15", "16", "17",
+        "18", "19", "20", "21", "22", "23", "26", "27", "28", "29", "30", "31", "32", "33",
+        "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
+        "48", "49", "51", "52", "53", "54", "55", "56"]
+  notes: "retail — 52 pinned write-bearing tasks (same ids as agreement `half`)"
+
+# --- Every task INCLUDING read-only ones. Rarely what you want (dilutes — prefer `writes`);
+#     kept because the headline corpus number was captured this way. ---
+all_tasks:
+  writes_only: false
+  num_tasks: 114
+  notes: "retail — ALL 114 tasks incl. read-only (dilutes; prefer `writes`)"
+
+# --- The 18 cancellation-bearing tasks. Pinned ids, because this set exists to test ONE
+#     behaviour: tau2 appends a refund to payment_history when an order is cancelled. The
+#     2026-08-06 skill enumerated payment_history in a "preserve unchanged" list and scored
+#     0/18. Regenerating did NOT clear it — the 2026-08-23 draw dropped the enumeration but kept a
+#     blanket "Leave all other Order fields unchanged", and scored 0/18 again. The parent now carries
+#     the append-refund contract read off the reference implementation, so this entry is the cheap
+#     check that the correction took effect, without paying for all 104 tasks. ---
+cancel18:
+  ids: ["16", "30", "31", "32", "38", "54", "55", "59", "66", "69", "74", "76", "78", "81", "88", "90", "98", "113"]
+  notes: "retail — the 18 cancellation tasks (refund-on-cancel regression check; the parent now
+    carries the verified append-refund contract, so this is the check that it took effect)"
+
+# --- The v2 parent: a FULLY GENERATED skill (no postGeneration hand-patch). Exists because the
+#     established parent's refund-on-cancel contract was inserted by hand after two generations
+#     both emitted a blanket "leave all other Order fields unchanged" — see
+#     docs/phases/PHASE_SKILL_INVERSION.md. The generator now passes each operation's spec
+#     `description` into the operations stage, so the append-refund rule is derived, not patched.
+#     Its schema is fully normalised (payment_methods/variants pruned from their parents), so the
+#     v2 overlay's eval_volatile.json scores those stores instead of treating them as projections.
+cancel18_v2:
+  skill: tau2-retail-v2
+  ids: ["16", "30", "31", "32", "38", "54", "55", "59", "66", "69", "74", "76", "78", "81", "88", "90", "98", "113"]
+  notes: "retail v2 (generated parent) — the 18 cancellation tasks; does the DERIVED contract hold?"

@@ -1,0 +1,97 @@
+# Real, SCORED runs — MCP agent ↔ real env tools (the main benchmark).
+#   just exp runs/real smoke
+#   just exp runs/real smoke,airline_full      # several entries
+#   just exp runs/real                         # every entry in this file
+# Omit `name` so each run lands in its own auto-timestamped folder under
+# artifacts/taubench/<domain>/runs/real/ (browse with `just view_real`).
+#
+# `defaults:` below is shared by every entry; an entry overrides what it needs. Entry wins.
+#
+# MULTI-SEED. `num_trials: N` runs each task N times at seed, seed+1, … seed+N-1 and the summary
+# reports the pooled mean PLUS the per-seed breakdown with a spread, so you can see whether the
+# seeds agreed rather than reading one number that hides the variance. Needs temperature > 0 — at
+# 0.0 the trials are identical and the launcher warns. `seed:` sets the base (default 300); change
+# it for an independent replication of the same config.
+
+defaults:
+  mode: real
+  model: litellm_proxy/claude-haiku-4-5-20251001
+  temperature: 0.7          # >0 so multi-trial runs actually vary
+
+smoke:
+  domain: airline
+  temperature: 0.0          # single deterministic task — nothing to vary
+  task_ids: ["0"]
+  notes: "1-task smoke test on airline"
+
+airline_full:
+  domain: airline
+  num_tasks: 20
+  num_trials: 3
+  notes: "Airline, first 20 tasks, pass^3 over seeds 300-302"
+
+retail_full:
+  domain: retail
+  num_tasks: 20
+  num_trials: 3
+  notes: "Retail, first 20 tasks, pass^3 over seeds 300-302"
+
+airline_select:
+  domain: airline
+  temperature: 0.0
+  task_ids: ["0", "3", "5", "12"]
+  notes: "Specific airline tasks (the curated fidelity set + one extra)"
+
+# --- telecom -----------------------------------------------------------------
+# Telecom is a TECH-SUPPORT domain, not a CRUD one: the agent reads a 19-record
+# account DB and talks the user through fixing their own phone (~45 user-side
+# tools in a second env we do not simulate). Read these runs as DIALOGUES —
+# `just view_real telecom` — not as state changes. Two consequences for a run:
+#   * Dialogues are long and both sides are LLM-driven (agent + user simulator),
+#     so telecom costs more per task than airline/retail. Keep samples small.
+#   * task_ids are bracketed strings, not "0"/"3" — always quote them.
+# Task set: 2285 combinatorially generated tasks (fault-combination x 3 personas)
+# in three families — mms_issue 1984, mobile_data_issue 254, service_issue 47.
+
+telecom_select:
+  domain: telecom
+  temperature: 0.0
+  task_ids:
+    # One per resolution path, chosen so each needs a DIFFERENT agent response.
+    - "[mobile_data_issue]data_usage_exceeded[PERSONA:Easy]"          # refuel_data — the one gold action with a bill write
+    - "[mobile_data_issue]user_abroad_roaming_disabled_on[PERSONA:Easy]"  # enable_roaming
+    - "[mobile_data_issue]data_mode_off[PERSONA:None]"                # NO gold action — pure talk-the-user-through
+    - "[mobile_data_issue]bad_vpn[PERSONA:None]"                      # NO gold action — user-side fault only
+  notes: "Telecom, 4 hand-picked tasks — one per resolution path (2 write-bearing, 2 dialogue-only)"
+
+telecom_full:
+  domain: telecom
+  num_tasks: 20
+  num_trials: 3
+  # NOTE: the first 20 tasks are all mobile_data_issue, and 14 of them carry NO
+  # gold agent action at all — a correct solve is entirely conversational. That
+  # makes this a good sample for reading agent BEHAVIOUR and a poor one for any
+  # state-based scoring. It also touches no mms_issue task (1984 of the 2285).
+  notes: "Telecom, first 20 tasks, pass^3 — all mobile_data_issue; mostly dialogue-only"
+
+telecom_one:
+  domain: telecom
+  temperature: 0.0
+  # A base-split smoke task whose gold is mostly customer (requestor=user) phone actions plus
+  # refuel_data/enable_roaming, reward ENV_ASSERTION only — checks whether grading of a real run
+  # sees the customer's tool calls (spec §5.2). PERSONA:None: the PERSONA:Hard smoke task got
+  # transferred at temp 0 before the customer touched the phone (inconclusive).
+  task_ids: ["[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]"]
+  notes: "Telecom, 1 task — real-run grading check: are customer tool calls in the graded transcript?"
+
+telecom_smoke:
+  domain: telecom
+  task_split: base
+  temperature: 0.0
+  # SMOKE_P2 (tau2_kit/telecom/tasks.py): refuel+roaming write, phone-only, transfer, payment.
+  task_ids:
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]"
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]"
+  notes: "Telecom Phase 2 smoke — 4 base-split tasks (write, phone-only, transfer, payment)"

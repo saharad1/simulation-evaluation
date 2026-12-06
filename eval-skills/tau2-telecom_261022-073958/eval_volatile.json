@@ -1,0 +1,18 @@
+{
+  "_note": "Eval-only sidecar for the fidelity harness, NOT part of schema.json. Format: {\"<store>\": [\"<field>\", ...]}; keys beginning with '_' are notes. Per-store lists are excluded from field scoring and from content matching of created entities; '_derived_stores' are excluded from the scored diff and db_hash.",
+  "plans": [],
+  "customers": [],
+  "lines": [],
+  "bills": [
+    "bill_id"
+  ],
+  "devices": [],
+  "_bills_note": "A bill the environment creates (telecom tools.py _add_line_item_to_draft_bill: a charge with no Draft bill yet, e.g. refuel_data) gets bill_id = 'B' + uuid4().hex[:8] -- random, so a simulator cannot reproduce it from the inputs. Dates are NOT volatile: tau2 telecom's clock is fixed (utils.get_today() = 2025-02-25), so suspension_start_date / line-item dates are deterministic.",
+  "_customers_candidates": [
+    "bill_ids"
+  ],
+  "_customers_candidates_note": "The same random bill_id is appended to customers[].bill_ids when that draft bill is created. Not excluded: bill_ids is a spec §4.2 minimum field and every other entry is deterministic; if new-draft-bill tasks diverge only on this id, revisit.",
+  "_derived_stores": [],
+  "_derived_stores_note": "Empty on purpose: every store is a TelecomDB table carried 1:1 (spec §4.3: lines must NOT be derived once it carries real state).",
+  "_schema_provenance": "Overlay for generation tau2-telecom_261021-141038 (harness 1935f17, azure/gpt-5.4, spec 2026-10-21-095930-tau2-telecom digest 22a108e0bd7a: the native export plus components.schemas for the five TelecomDB record types). The first draw from the components-free spec (tau2-telecom_261021-134819) failed Gate 1: no plans/devices stores and a 5-field Line projected from get_data_usage."
+}

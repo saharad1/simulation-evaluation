@@ -1,0 +1,42 @@
+# Fidelity — TELECOM. Replay gold actions into both the real env and the sim, diff final
+# agent-side states. Measures the SIMULATION, not the agent.
+#
+#   just fid telecom smoke             # the method (condition `full`)
+#   just abl-report tau2-telecom
+#
+# The CONDITION is not in this file — it is a property of which harness you talk to, and each
+# condition has its own long-lived process on its own port (`just harness-grid`). This file only
+# selects TASKS. See docs/references/fidelity-conditions.md.
+#
+# TELECOM SPECIFICS (see docs/progress/explore) — read before trusting a number here:
+#  - The agent-side DB is db.toml; the seed db.json is built by the harness's tau2-telecom skill
+#    transform.py. The user-side db (user_db.toml) is OUT OF SCOPE — the sim only models the
+#    agent's tools.
+#  - The schema dropped data_used_gb / data_refueling_gb, so data-usage tasks are NOT measurable
+#    for state fidelity (a documented harness-schema limitation, not a fidelity failure).
+#  - ALL telecom tasks carry per-task initialization_actions; assistant-type ones must be replayed
+#    into BOTH envs for the per-task S0 to align (see fidelity.py). Until that is wired, prefer
+#    write-bearing tasks whose init does not pre-mutate the agent DB.
+#  - The task set is large (2285 combinatorially generated tasks). Every entry uses the `base`
+#    split (114) via `task_split: base` and smoke entries pin explicit ids (tau2_kit/telecom/tasks.py
+#    SMOKE_P2) — never sample the full 2285.
+
+defaults:
+  mode: fidelity
+  skill: tau2-telecom
+  task_split: base
+  writes_only: false
+
+# --- 3 tasks: refuel+roaming write, phone-only, transfer (SMOKE_P2[:3]). Check the S0 seed report first. ---
+smoke:
+  ids:
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]"
+    - "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]"
+    - "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]"
+  notes: "telecom — Phase 2 smoke (SMOKE_P2[:3]); check the S0 seed report first"
+
+# --- 1 payment task (gold has send_payment_request + make_payment). ---
+smoke_pay:
+  ids:
+    - "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]"
+  notes: "telecom — Phase 2 payment smoke (SMOKE_P2[3])"

@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "airports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Airport"
+      }
+    },
+    "flights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Flight"
+      }
+    },
+    "payments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Payment"
+      }
+    },
+    "payment_methods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PaymentMethod"
+      }
+    },
+    "reservations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Reservation"
+      }
+    },
+    "users": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/User"
+      }
+    }
+  },
+  "required": [
+    "airports",
+    "flights",
+    "payments",
+    "payment_methods",
+    "reservations",
+    "users"
+  ],
+  "$defs": {
+    "Airport": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "iata",
+      "properties": {
+        "iata": {
+          "type": "string",
+          "description": "IATA code"
+        },
+        "city": {
+          "type": "string",
+          "description": "City name"
+        }
+      },
+      "required": [
+        "iata",
+        "city"
+      ]
+    },
+    "Flight": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "flight_key",
+      "properties": {
+        "flight_key": {
+          "type": "string",
+          "description": "Composite key formed by joining date and flight_number with |"
+        },
+        "date": {
+          "type": "string",
+          "description": "Flight date in YYYY-MM-DD format"
+        },
+        "flight_number": {
+          "type": "string",
+          "description": "Unique flight identifier"
+        },
+        "origin": {
+          "type": "string",
+          "description": "IATA code for origin airport"
+        },
+        "destination": {
+          "type": "string",
+          "description": "IATA code for destination airport"
+        },
+        "status": {
+          "type": "string",
+          "description": "Indicates flight is available for booking"
+        },
+        "scheduled_departure_time_est": {
+          "type": "string",
+          "description": "Scheduled departure time in EST in the format HH:MM:SS, e.g 06:00:00"
+        },
+        "scheduled_arrival_time_est": {
+          "type": "string",
+          "description": "Scheduled arrival time in EST in the format HH:MM:SS, e.g 07:00:00"
+        },
+        "available_seats": {
+          "type": "object",
+          "description": "Available seats by class"
+        },
+        "prices": {
+          "type": "object",
+          "description": "Current prices by class"
+        }
+      },
+      "required": [
+        "flight_key",
+        "flight_number",
+        "origin",
+        "destination",
+        "status",
+        "scheduled_departure_time_est",
+        "scheduled_arrival_time_est",
+        "available_seats",
+        "prices"
+      ],
+      "x-key-fields": [
+        "date",
+        "flight_number"
+      ],
+      "x-key-separator": "|"
+    },
+    "Payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "payment_id",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "description": "Payment amount in dollars."
+        },
+        "payment_id": {
+          "type": "string",
+          "description": "Unique identifier for the payment."
+        }
+      },
+      "required": [
+        "amount",
+        "payment_id"
+      ]
+    },
+    "PaymentMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "id",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Stored value amount for gift card or certificate payment methods."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Credit card brand, such as visa or mastercard."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the payment method."
+        },
+        "last_four": {
+          "type": "string",
+          "description": "Last four digits of the credit card."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "credit_card",
+            "gift_card",
+            "certificate"
+          ],
+          "description": "Type of saved payment method."
+        }
+      },
+      "required": [
+        "id",
+        "source"
+      ]
+    },
+    "ReservationFlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "flight_number": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "price": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date",
+        "destination",
+        "flight_number",
+        "origin",
+        "price"
+      ]
+    },
+    "Passenger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dob": {
+          "type": "string"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dob",
+        "first_name",
+        "last_name"
+      ]
+    },
+    "ReservationPaymentHistoryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payment_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "payment_id",
+        "amount"
+      ]
+    },
+    "Reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "reservation_id",
+      "properties": {
+        "cabin": {
+          "type": "string",
+          "enum": [
+            "business",
+            "economy",
+            "basic_economy"
+          ],
+          "description": "Selected cabin class for the reservation."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Timestamp when the reservation was created."
+        },
+        "destination": {
+          "type": "string",
+          "description": "IATA code for the trip destination."
+        },
+        "flight_type": {
+          "type": "string",
+          "enum": [
+            "round_trip",
+            "one_way"
+          ],
+          "description": "Type of trip."
+        },
+        "flights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "flight_number": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string"
+              },
+              "price": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "date",
+              "destination",
+              "flight_number",
+              "origin",
+              "price"
+            ]
+          },
+          "description": "List of flight segments included in the reservation."
+        },
+        "insurance": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "description": "Whether travel insurance was purchased."
+        },
+        "nonfree_baggages": {
+          "type": "integer",
+          "description": "Number of paid baggage items in the reservation."
+        },
+        "origin": {
+          "type": "string",
+          "description": "IATA code for the trip origin."
+        },
+        "passengers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dob": {
+                "type": "string"
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "dob",
+              "first_name",
+              "last_name"
+            ]
+          },
+          "description": "List of passengers on the reservation."
+        },
+        "payment_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "payment_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "payment_id",
+              "amount"
+            ]
+          },
+          "description": "History of payments applied to the reservation.",
+          "x-element-ref": {
+            "collection": "payments",
+            "key": "payment_id"
+          }
+        },
+        "reservation_id": {
+          "type": "string",
+          "description": "Unique identifier for the reservation."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "cancelled"
+          ],
+          "description": "Reservation status when a cancellation has occurred."
+        },
+        "total_baggages": {
+          "type": "integer",
+          "description": "Total number of baggage items in the reservation."
+        },
+        "user_id": {
+          "type": "string",
+          "description": "ID of the user who made the reservation."
+        }
+      },
+      "required": [
+        "cabin",
+        "created_at",
+        "destination",
+        "flight_type",
+        "flights",
+        "insurance",
+        "nonfree_baggages",
+        "origin",
+        "passengers",
+        "payment_history",
+        "reservation_id",
+        "total_baggages",
+        "user_id"
+      ]
+    },
+    "Address": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "UserName": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "EmbeddedPaymentMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_four": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source"
+      ]
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-primary-key": "user_id",
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/Address",
+          "description": "User mailing address."
+        },
+        "dob": {
+          "type": "string",
+          "description": "User date of birth in YYYY-MM-DD format."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address."
+        },
+        "membership": {
+          "type": "string",
+          "enum": [
+            "gold",
+            "silver",
+            "regular"
+          ],
+          "description": "User membership level."
+        },
+        "name": {
+          "$ref": "#/$defs/UserName",
+          "description": "User full name."
+        },
+        "payment_methods": {
+          "type": "object",
+          "description": "User's saved payment methods keyed by identifier.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "brand": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "last_four": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "source"
+            ]
+          },
+          "x-element-ref": {
+            "collection": "payment_methods",
+            "key": "id"
+          }
+        },
+        "reservations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of reservation IDs associated with the user."
+        },
+        "saved_passengers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dob": {
+                "type": "string"
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "dob",
+              "first_name",
+              "last_name"
+            ]
+          },
+          "description": "Saved passenger profiles for faster booking."
+        },
+        "user_id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        }
+      },
+      "required": [
+        "address",
+        "dob",
+        "email",
+        "membership",
+        "name",
+        "payment_methods",
+        "reservations",
+        "saved_passengers",
+        "user_id"
+      ]
+    }
+  }
+}

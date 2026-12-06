@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simulation-evaluation"
+version = "0.1.0"
+description = "Run τ²-bench agents against a real env and an LLM-driven simulation harness, and measure real-vs-sim fidelity."
+requires-python = ">=3.12,<3.14"  # bounded by tau2 (vendor/tau2-bench)
+dependencies = [
+    "langchain>=0.3",
+    "langgraph>=0.2",
+    "langchain-openai>=0.2",
+    "langchain-anthropic>=0.2",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+explore = [
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "mcp>=1.0",
+    "openapi-spec-validator>=0.7",
+    "tau2",  # the tau2-bench simulator; source pinned via [tool.uv.sources] below
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# tau2 is not on PyPI and must be an editable source checkout (its domain data lives
+# at the repo root, outside the importable package), so we install it from the pinned
+# submodule at vendor/tau2-bench instead of an index.
+[tool.uv.sources]
+tau2 = { path = "vendor/tau2-bench", editable = true }
+
+[tool.basedpyright]
+typeCheckingMode = "off"      # only outright errors; drops the strict-mode firehose
+reportMissingTypeStubs = false  # tau2/mcp/loguru ship no type stubs
+[tool.pytest.ini_options]
+markers = ["slow: builds real tau2 environments"]

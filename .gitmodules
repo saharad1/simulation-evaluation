@@ -1,0 +1,3 @@
+[submodule "vendor/tau2-bench"]
+	path = vendor/tau2-bench
+	url = git@github.com:sierra-research/tau2-bench.git

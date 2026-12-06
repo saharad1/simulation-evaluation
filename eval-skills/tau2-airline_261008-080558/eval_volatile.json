@@ -1,0 +1,16 @@
+{
+  "_note": "Eval-only sidecar for the fidelity harness, NOT part of schema.json. Format: {\"<store>\": [\"<field>\", ...]}; keys beginning with '_' are notes. Per-store lists are excluded from field scoring and from content matching of created entities; '_derived_stores' are excluded from the scored diff and db_hash.",
+  "reservations": [
+    "created_at"
+  ],
+  "_reservations_note": "created_at is stamped by the environment at booking time (real tau2 uses its scenario clock, a simulator its own), so book_reservation cannot reproduce it from the inputs. Same exclusion as the pre-regen airline overlay.",
+  "users": [],
+  "flights": [],
+  "airports": [],
+  "payment_methods": [],
+  "_derived_stores": [
+    "payments"
+  ],
+  "_derived_stores_note": "payments is a projection the generator coined from payment_history items: in the source a payment_id IS a payment-method id and recurs across reservations, so there is no real payments table \u2014 the transform seeds one row per payment method. Scoring it would score the transform's invention. Excluded, as the pre-regen airline overlay did.",
+  "_schema_provenance": "Overlay for generation tau2-airline_261006-110150: the FIRST generation from harness feat/composed-identity @ 42fcf99 under the run name, used as generated (no selection). Airline spec of 2026-09-08 unchanged. schema.json copied byte-for-byte from skills-store-airline-run/tau2-airline_261006-110150. Known skill defect: SKILL.md 'Derivation Rules' assert price/seat formulas that contradict the stored (real) values."
+}
